@@ -29,10 +29,12 @@
 .menu-home-link:hover,.menu-home-link:focus-visible{background:rgba(255,255,255,.22)}
 .menu-home-link svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
+    {% include "menu/_header_video_style.html" %}
 </head>
 <body>
 <main class="category-page">
-    <header class="category-page__hero">
+    <header class="category-page__hero{% if menu_header_video %} menu-video-header{% endif %}">
+        {% include "menu/_header_video.html" %}
         {% include "menu/_lang_switch.html" %}
             <a class="menu-home-link" href="{% url 'menu:welcome' %}?lang={{ lang }}" aria-label="{% if is_en %}Home{% elif is_ar %}الرئيسية{% else %}صفحه اصلی{% endif %}" title="{% if is_en %}Home{% elif is_ar %}الرئيسية{% else %}صفحه اصلی{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a>
         <img class="didi-wordmark" src="/media/branding/Artboard%207.png" alt="DIDI SPACE">

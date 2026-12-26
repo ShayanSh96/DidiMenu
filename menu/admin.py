@@ -1,10 +1,12 @@
+from django import forms
 from django.contrib import admin
+from django.core.files.uploadedfile import UploadedFile
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .models import AvailabilityMenuItem, Category, MenuItem, WelcomeNotice
+from .models import AvailabilityMenuItem, Category, MenuHeaderVideo, MenuItem, WelcomeNotice
 
 
 @admin.register(Category)
@@ -169,5 +171,43 @@ class WelcomeNoticeAdmin(admin.ModelAdmin):
     fields = ("title", "body", "button_label", "is_active")
     def has_add_permission(self, request):
         return not WelcomeNotice.objects.exists() and super().has_add_permission(request)
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+class MenuHeaderVideoForm(forms.ModelForm):
+    class Meta:
+        model = MenuHeaderVideo
+        fields = ("video", "is_active")
+
+    def clean_video(self):
+        video = self.cleaned_data.get("video")
+        if isinstance(video, UploadedFile):
+            if video.size > 50 * 1024 * 1024:
+                raise forms.ValidationError("حجم ویدیو نباید بیش از ۵۰ مگابایت باشد.")
+            try:
+                header = video.read(12)
+            finally:
+                video.seek(0)
+            if len(header) < 12 or header[4:8] != b"ftyp":
+                raise forms.ValidationError("لطفاً یک فایل معتبر MP4 انتخاب کنید.")
+        return video
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("is_active") and not cleaned.get("video"):
+            self.add_error("video", "برای فعال کردن هدر، ابتدا ویدیو را انتخاب کنید.")
+        return cleaned
+
+
+@admin.register(MenuHeaderVideo)
+class MenuHeaderVideoAdmin(admin.ModelAdmin):
+    form = MenuHeaderVideoForm
+    list_display = ("__str__", "is_active", "updated_at")
+    fields = ("video", "is_active")
+
+    def has_add_permission(self, request):
+        return not MenuHeaderVideo.objects.exists() and super().has_add_permission(request)
+
     def has_delete_permission(self, request, obj=None):
         return False

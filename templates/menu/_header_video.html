@@ -1,0 +1,71 @@
+{% if menu_header_video %}
+<video class="menu-header-video" data-src="{{ menu_header_video.video.url }}" autoplay muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+<div class="menu-header-video-shade" aria-hidden="true" hidden></div>
+<button type="button" class="menu-video-toggle" hidden
+    data-pause="{% if is_en %}Pause video{% elif is_ar %}إيقاف الفيديو مؤقتاً{% else %}توقف ویدیو{% endif %}"
+    data-play="{% if is_en %}Play video{% elif is_ar %}تشغيل الفيديو{% else %}پخش ویدیو{% endif %}"
+    aria-label="{% if is_en %}Pause video{% elif is_ar %}إيقاف الفيديو مؤقتاً{% else %}توقف ویدیو{% endif %}">
+    <span aria-hidden="true">Ⅱ</span>
+</button>
+<script>
+(function () {
+    const header = document.currentScript.parentElement;
+    const video = header.querySelector('.menu-header-video');
+    const shade = header.querySelector('.menu-header-video-shade');
+    const toggle = header.querySelector('.menu-video-toggle');
+    const icon = toggle.querySelector('span');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let userPaused = false;
+    function updateControl() {
+        toggle.setAttribute('aria-label', video.paused ? toggle.dataset.play : toggle.dataset.pause);
+        toggle.title = toggle.getAttribute('aria-label');
+        icon.textContent = video.paused ? '▶' : 'Ⅱ';
+    }
+    function playVideo() {
+        if (motion.matches || userPaused) return;
+        if (!video.getAttribute('src')) video.src = video.dataset.src;
+        video.muted = true;
+        const attempt = video.play();
+        if (attempt) attempt.catch(function () {
+            if (!motion.matches && !video.error) toggle.hidden = false;
+            updateControl();
+        });
+    }
+    video.addEventListener('loadeddata', function () {
+        if (!motion.matches) {
+            video.hidden = false;
+            shade.hidden = false;
+            toggle.hidden = false;
+            updateControl();
+        }
+    });
+    video.addEventListener('play', updateControl);
+    video.addEventListener('pause', updateControl);
+    video.addEventListener('error', function () {
+        video.hidden = true;
+        shade.hidden = true;
+        toggle.hidden = true;
+    });
+    toggle.addEventListener('click', function () {
+        userPaused = !video.paused;
+        if (userPaused) video.pause();
+        else playVideo();
+    });
+    function updateMotion() {
+        if (motion.matches) {
+            video.pause();
+            video.hidden = shade.hidden = toggle.hidden = true;
+        } else {
+            if (video.readyState >= 2 && !video.error) {
+                video.hidden = shade.hidden = toggle.hidden = false;
+            }
+            updateControl();
+            playVideo();
+        }
+    }
+    if (motion.addEventListener) motion.addEventListener('change', updateMotion);
+    else if (motion.addListener) motion.addListener(updateMotion);
+    updateMotion();
+})();
+</script>
+{% endif %}

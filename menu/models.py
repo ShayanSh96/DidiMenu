@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.urls import reverse
 
@@ -97,3 +98,22 @@ class WelcomeNotice(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class MenuHeaderVideo(models.Model):
+    video = models.FileField(
+        upload_to="menu/header_videos/",
+        blank=True,
+        validators=[FileExtensionValidator(["mp4"])],
+        verbose_name="فایل ویدیو",
+        help_text="MP4 با کدک H.264، حداکثر ۵۰ مگابایت. ویدیوی کوتاه و کم‌حجم پیشنهاد می‌شود.",
+    )
+    is_active = models.BooleanField(default=False, verbose_name="نمایش ویدیو")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "ویدیوی هدر منو"
+        verbose_name_plural = "ویدیوی هدر منو"
+
+    def __str__(self):
+        return "ویدیوی هدر منو"

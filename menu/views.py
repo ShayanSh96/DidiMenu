@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404, render
 
-from .models import Category, MenuItem, WelcomeNotice
+from .models import Category, MenuHeaderVideo, MenuItem, WelcomeNotice
 
 
 CATEGORY_NAMES_EN = {
@@ -92,6 +92,7 @@ def family(request):
 
 def menu_home(request):
     ctx = _language_context(request)
+    ctx["menu_header_video"] = MenuHeaderVideo.objects.filter(pk=1, is_active=True).exclude(video="").first()
     lang = ctx["lang"]
     categories = list(Category.objects.filter(is_active=True))
     _localize_categories(categories, lang)
