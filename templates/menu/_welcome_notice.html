@@ -13,7 +13,7 @@
 #didi-notice button{font:inherit;font-weight:bold;background:#e8d7b5;color:#10203f;border:0;border-radius:12px;padding:12px 22px;width:100%;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#didi-notice[open]{animation:none}}
 </style>
-<dialog id="didi-notice" dir="rtl" lang="fa" aria-labelledby="didi-notice-title" data-version="{{ welcome_notice.updated_at|date:'U' }}">
+<dialog id="didi-notice" dir="rtl" lang="fa" aria-labelledby="didi-notice-title">
   <div class="dn-head"><img src="/media/branding/Artboard%207.png" alt="دی‌دی"><h2 id="didi-notice-title">{{ welcome_notice.title }}</h2></div>
   <div class="dn-body">{{ welcome_notice.body|linebreaks }}</div>
   <div class="dn-footer"><button type="button" autofocus>{{ welcome_notice.button_label }}</button></div>
@@ -21,17 +21,12 @@
 <script>
 (function(){
  const dialog=document.getElementById('didi-notice');
- const key='didi-welcome-'+dialog.dataset.version;
- let seen=0;
- try{seen=Number(localStorage.getItem(key)||0)}catch(e){}
- if(Date.now()-seen<86400000)return;
  if(typeof dialog.showModal!=='function')return;
  const oldOverflow=document.body.style.overflow;
  dialog.showModal();
  document.body.style.overflow='hidden';
  dialog.addEventListener('cancel',e=>e.preventDefault());
  dialog.querySelector('button').addEventListener('click',()=>{
-   try{localStorage.setItem(key,String(Date.now()))}catch(e){}
    dialog.close();
  });
  dialog.addEventListener('close',()=>{document.body.style.overflow=oldOverflow});
