@@ -40,7 +40,6 @@ def _language_context(request):
         return f"{request.path}?{query}" if query else request.path
 
     return {
-        "welcome_notice": WelcomeNotice.objects.filter(pk=1, is_active=True).first(),
         "lang": lang,
         "is_en": lang == "en",
         "is_ar": lang == "ar",
@@ -79,7 +78,9 @@ def _localize_items(items, lang):
 
 
 def welcome(request):
-    return render(request, "menu/welcome.html", _language_context(request))
+    ctx = _language_context(request)
+    ctx["welcome_notice"] = WelcomeNotice.objects.filter(pk=1, is_active=True).first()
+    return render(request, "menu/welcome.html", ctx)
 
 
 def story(request):
